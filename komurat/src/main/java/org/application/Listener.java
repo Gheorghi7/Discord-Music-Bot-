@@ -1,15 +1,22 @@
 package org.application;
 
+import com.sedmelluq.discord.lavaplayer.player.AudioPlayer;
+import com.sedmelluq.discord.lavaplayer.player.event.AudioEventAdapter;
+import com.sedmelluq.discord.lavaplayer.track.AudioTrack;
+import com.sedmelluq.discord.lavaplayer.track.AudioTrackEndReason;
 import net.dv8tion.jda.api.entities.Message;
+import net.dv8tion.jda.api.entities.channel.concrete.VoiceChannel;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
-import org.jetbrains.annotations.NotNull;
+import net.dv8tion.jda.api.managers.AudioManager;
 
 
 public class Listener extends ListenerAdapter {
 
     @Override
     public void onMessageReceived(MessageReceivedEvent event) {
+        AudioManager audioManager = event.getGuild().getAudioManager();
+        VoiceChannel voiceChannel = event.getGuild().getVoiceChannelsByName("Игры", true).get(0);
         Message message = event.getMessage();
         if (message.getContentRaw().startsWith("c.")) {
             switch (message.getContentRaw().substring(2)) {
@@ -21,10 +28,15 @@ public class Listener extends ListenerAdapter {
                     break;
 
                 //TODO add song into the queue
-                case "+s":
+                case "start":
+                        if (voiceChannel != null) {
+                            audioManager.openAudioConnection(voiceChannel);
+                        }
+
                     break;
                 //TODO delete song from queue by name
-                case "-s":
+                case "break":
+                    audioManager.closeAudioConnection();
                     break;
                 //TODO check queue
                 case "list":

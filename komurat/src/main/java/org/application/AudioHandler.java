@@ -1,0 +1,37 @@
+package org.application;
+
+import com.sedmelluq.discord.lavaplayer.player.AudioPlayer;
+import com.sedmelluq.discord.lavaplayer.track.playback.MutableAudioFrame;
+import net.dv8tion.jda.api.audio.AudioSendHandler;
+import org.jetbrains.annotations.Nullable;
+
+import java.nio.ByteBuffer;
+
+public class AudioHandler implements AudioSendHandler {
+
+    private final AudioPlayer audioPlayer;
+    private final ByteBuffer buffer;
+    private final MutableAudioFrame frame;
+
+    public AudioHandler(AudioPlayer audioPlayer) {
+        this.audioPlayer = audioPlayer;
+        buffer = ByteBuffer.allocateDirect(1024);
+        frame = new MutableAudioFrame();
+        frame.setBuffer(buffer);
+    }
+
+    @Override
+    public boolean canProvide() {
+        return this.audioPlayer.provide(frame);
+    }
+
+    @Override
+    public @Nullable ByteBuffer provide20MsAudio() {
+        return this.buffer.flip();
+    }
+
+    @Override
+    public boolean isOpus() {
+        return true;
+    }
+}
